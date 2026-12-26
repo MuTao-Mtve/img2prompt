@@ -21,7 +21,7 @@
 
 ```text
 img2prompt/
-├─ LICENSE                     MITNC-1.0（MIT + NO CLAUDE）
+├─ LICENSE                     MIT 许可证
 ├─ app/                        Python 后端（入口 main.py）
 │  ├─ main.py                  --serve / --cli / --verify-model DIR MANIFEST
 │  ├─ server.py                本机 HTTP 服务、静态文件、鉴权
@@ -128,6 +128,8 @@ npm run build:release
 4. 将基础 Python 与 `.venv-qwen` 的 site-packages 合并为**便携 `runtime/`**；用 `rcedit` 写入 exe 图标/产品名/版本；
 5. 生成 UTF-8 文件名的 zip 与 `SHA256SUMS.txt`，保留 staging 目录。
 
+包根目录会保留 Electron 自带的 `LICENSE`（MIT）与 `LICENSES.chromium.html`，项目自身的 MIT 许可证另存为 `LICENSE-IMG2PROMPT`，避免覆盖第三方许可证。
+
 产物（默认在 `dist\`）：
 
 ```text
@@ -155,7 +157,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build-release.ps1 -P
 
 ## 许可
 
-除第三方组件外，本仓库的源代码、文档、配置、示例与资源采用 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 许可证（source-available，非 OSI 开源许可证）。请阅读 [LICENSE](LICENSE) 全文；向他人分发或衍生使用时须遵守其中的 NOTICE、NO CLAUDE EXCLUSION 及免责声明。
+除第三方组件外，本仓库的源代码、文档、配置、示例与资源采用 [MIT 许可证](LICENSE)（Copyright (c) 2026 MuTao）。请阅读 [LICENSE](LICENSE) 全文。
 
 - 第三方组件（Electron、Chromium、PyTorch、Transformers、Pillow 等）按其各自许可分发，见其许可证文件。
 - 本软件为本地个人工具，按现状提供；模型输出请自行核对。

@@ -229,7 +229,10 @@ Get-ChildItem -LiteralPath $docsDir -File | ForEach-Object {
 }
 $licenseFile = Join-Path $RepoRoot 'LICENSE'
 if (Test-Path -LiteralPath $licenseFile) {
-    Copy-Item -LiteralPath $licenseFile -Destination $StageDir -Force
+    # Keep Electron's own LICENSE at the package root (Electron requires its
+    # MIT notice to accompany the redistributed runtime). Ship the project's
+    # MIT license alongside it under a distinct name.
+    Copy-Item -LiteralPath $licenseFile -Destination (Join-Path $StageDir 'LICENSE-IMG2PROMPT') -Force
 }
 
 $resApp = Join-Path $StageDir 'resources\app'

@@ -23,6 +23,6 @@
 - 不包含 Qwen3.5-2B 模型、Qwen 适配器或任何测试图片/测试数据；本 Release 不提供 Qwen 外挂模块。
 
 使用与许可
-- 本软件源代码、文档与随附资源采用 MITNC-1.0（MIT + NO CLAUDE）许可证（source-available，非 OSI 开源许可证）；详见包内 LICENSE。
+- 本软件源代码、文档与随附资源采用 MIT 许可证（Copyright (c) 2026 MuTao）；详见包内 LICENSE-IMG2PROMPT（根目录 LICENSE 为 Electron 自带 MIT 许可证）。
 - 第三方组件按其各自许可分发：Electron（MIT）、Chromium（BSD 等，见 LICENSES.chromium.html）、PyTorch（BSD-style）、Transformers（Apache-2.0）、Pillow（HPND）；包内不含 Qwen3.5-2B 模型权重。
 - 本软件为本地个人工具，按现状提供；模型输出请自行核对。

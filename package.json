@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "看图反推提示词 - 本地小工具",
   "author": "MuTao",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "main": "electron/main.js",
   "scripts": {
     "start": "electron .",
