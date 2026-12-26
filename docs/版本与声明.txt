@@ -1,0 +1,28 @@
+看图反推提示词 v1.0.0 · 便携版
+
+构建日期：2026-12-26
+运行平台：Windows x64
+
+组件版本
+- Electron：45.6.0（Chromium / Node 随 Electron 分发；见 LICENSE、LICENSES.chromium.html）
+- Python：3.12.13（随包便携运行时 `runtime\`，不依赖系统安装的 Python；含全部外挂适配器依赖）
+- PyTorch：2.11.0+cu128；Transformers：5.24.1；Pillow：13.0.0
+- Hugging Face 视觉模型适配器：adapters\hf_vision（参考实现）
+- Qwen3.5-2B 模型与外挂成品：**本 Release 不提供**（不在本体包、也不另发 Qwen 外挂 zip）；
+  软件本体仍支持按外挂协议接入外部适配器，协议与参考源码见独立开发包（不含模型权重）。
+
+源码说明
+- 本 Release 以可读源码形式提供：后端 app 包、Electron 主进程/preload、前端 app.js 均为可读源码；hf_vision 参考适配器同为可读源码；本包不含 Qwen 模型或 Qwen 适配器。
+- 源代码可直接阅读与审阅；无需安装 Node 或 Python，运行时使用随包 runtime\。
+- hf_vision 参考适配器源码、模型权重、Tokenizer 与第三方库保持原状；Qwen 模型/适配器不在本包内。
+- 本包为便携绿色版，未使用商业代码签名证书；首次运行可能出现 Windows SmartScreen 提示。
+
+随包不包含
+- 不使用、也不包含开发测试图片（测试图）、测试脚本（tests）、截图（screenshots）、开发用日志、开发者文档；
+- 不包含 config.json 或任何云端 API Key；首次保存设置后由软件在本目录生成用户自己的配置。
+- 不包含 Qwen3.5-2B 模型、Qwen 适配器或任何测试图片/测试数据；本 Release 不提供 Qwen 外挂模块。
+
+使用与许可
+- 本软件源代码、文档与随附资源采用 MITNC-1.0（MIT + NO CLAUDE）许可证（source-available，非 OSI 开源许可证）；详见包内 LICENSE。
+- 第三方组件按其各自许可分发：Electron（MIT）、Chromium（BSD 等，见 LICENSES.chromium.html）、PyTorch（BSD-style）、Transformers（Apache-2.0）、Pillow（HPND）；包内不含 Qwen3.5-2B 模型权重。
+- 本软件为本地个人工具，按现状提供；模型输出请自行核对。

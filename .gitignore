@@ -1,0 +1,35 @@
+# 本地配置、密钥与日志（不要提交）
+config.json
+config.json.tmp
+img2prompt.log
+img2prompt.log.*
+
+# Python / Node 依赖与运行环境
+.venv/
+.venv-*/
+node_modules/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 打包运行时与模型权重（不随源码提交）
+runtime/
+adapters/qwen35/
+*.safetensors
+*.gguf
+
+# 测试/测试阶段数据、截图、构建产物
+tests/
+测试图/
+screenshots/
+_build/
+dist/
+release/
+*.zip
+*.7z
+
+# 系统与 IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,8 @@
+{
+    "electron":  {
+                     "package_version":  "45.6.0",
+                     "binary_version":  "45.6.0",
+                     "sha256":  "e44a7759dfcba569c1545b6ff252b3a3529ad16be8028169df6b0eb83fe9cd61",
+                     "path":  "node_modules/electron/dist/electron.exe"
+                 }
+}

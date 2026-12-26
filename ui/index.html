@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>看图反推提示词</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/startup.css">
+</head>
+<body>
+<header id="windowBar" class="window-bar" aria-label="窗口标题栏">
+  <div class="window-brand">
+    <img class="window-logo" src="/static/icon.svg" alt="" width="20" height="20">
+    <span class="window-brand-title">看图反推提示词</span>
+  </div>
+  <div class="window-controls" role="group" aria-label="窗口控制">
+    <button type="button" class="window-control" id="btnWinMin" aria-label="最小化" title="最小化"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10"/></svg></button>
+    <button type="button" class="window-control" id="btnWinMax" aria-label="最大化" title="最大化"><svg viewBox="0 0 16 16" class="win-max" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.2"/></svg><svg viewBox="0 0 16 16" class="win-restore" aria-hidden="true"><path d="M5 6V4.8A1.3 1.3 0 0 1 6.3 3.5h4.9A1.3 1.3 0 0 1 12.5 4.8v4.9A1.3 1.3 0 0 1 11.2 11H10"/><rect x="3.5" y="5.5" width="7" height="7" rx="1.2"/></svg></button>
+    <button type="button" class="window-control close" id="btnWinClose" aria-label="关闭" title="关闭"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg></button>
+  </div>
+</header>
+<main id="startup" aria-labelledby="startupTitle">
+  <section class="startup-card">
+    <div class="startup-intro">
+      <h1 id="startupTitle">把画面，翻译成提示词。</h1>
+      <p class="startup-lead">读取参考图中的生成信息，或让视觉模型描述画面。<br>进入工作台后，九个字段与整段提示词都可以继续编辑。</p>
+    </div>
+
+    <div class="startup-label">
+      <span>选择运行方式</span>
+      <div class="startup-policies">
+        <label class="startup-policy startup-policy-model" for="startupLocalModel">
+          <span>本机模型</span>
+          <select id="startupLocalModel" aria-label="启动时使用的本机模型" disabled>
+            <option value="">正在查找本机模型…</option>
+          </select>
+        </label>
+        <label class="startup-policy">
+          <span>启动时</span>
+          <select id="startupMode" aria-label="下次启动方式">
+            <option value="ask">每次启动时选择</option>
+            <option value="local">自动使用本机模型</option>
+            <option value="cloud">自动使用云端 API</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <div class="startup-choices">
+      <button type="button" class="startup-choice" id="launchLocal">
+        <span class="choice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M8 20h8M12 16.5V20"/><path d="M9 10.5h6M9 13h4"/></svg>
+        </span>
+        <span class="choice-copy">
+          <span class="choice-title"><strong>本机模型</strong><span class="choice-tag" id="launchLocalTag">外挂适配</span></span>
+          <span class="choice-desc" id="launchLocalDesc">通过外挂适配器加载本机模型，图片不上传到云端。</span>
+        </span>
+        <svg class="choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="startup-choice" id="launchCloud">
+        <span class="choice-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 18.5h10.3a4 4 0 0 0 .7-7.95 5.5 5.5 0 0 0-10.7 1.2A3.4 3.4 0 0 0 7 18.5z"/><path d="M9 14.5h6M10.5 17h3"/></svg>
+        </span>
+        <span class="choice-copy">
+          <span class="choice-title"><strong>云端 API</strong><span class="choice-tag">按服务商计费</span></span>
+          <span class="choice-desc">使用已配置的云端视觉模型，适合更复杂的画面细节。</span>
+        </span>
+        <svg class="choice-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </div>
+    <div class="startup-feedback"><span id="startupSpinner" class="spinner" aria-hidden="true" hidden></span><p id="startupStatus" role="status" aria-live="polite"></p></div>
+  </section>
+
+  <footer class="startup-footer">支持 ComfyUI / A1111 元数据 <span>·</span> PNG、JPG、WebP <span>·</span> 单张最大 40 MB</footer>
+</main>
+
+<div id="workspace" hidden inert>
+  <div id="modelLoading" class="model-loading" hidden tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modelLoadingTitle">
+    <div class="model-loading-card" role="status" aria-live="polite">
+      <span class="spinner big" aria-hidden="true"></span>
+      <strong id="modelLoadingTitle">正在启动本机模型</strong>
+      <span id="modelLoadingName"></span>
+      <p>模型准备完成后将自动切换，请稍候。</p>
+    </div>
+  </div>
+
+  <aside class="left" aria-labelledby="referenceHeading">
+    <div class="sidebar-section-heading">
+      <h2 class="section-title" id="referenceHeading">参考图</h2>
+      <span class="format-tag">PNG · JPG · WEBP</span>
+    </div>
+
+    <button type="button" id="dropZone" class="dropzone" aria-label="添加或更换参考图">
+      <span class="dz-empty" id="dzEmpty">
+        <span class="dz-icon-wrap" aria-hidden="true">
+          <svg class="dz-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4.5 17l4.8-4.8 3.2 3.2 2.8-2.8 4.2 4.2"/></svg>
+        </span>
+        <span class="dz-title">添加参考图</span>
+        <span class="dz-sub">拖放、点击选择，或按 <kbd>Ctrl</kbd><kbd>V</kbd> 粘贴</span>
+      </span>
+      <img id="preview" alt="当前参考图" hidden>
+      <span class="dz-change" aria-hidden="true">更换参考图</span>
+      <span class="dz-loading" id="dzLoading" hidden><span class="spinner"></span></span>
+    </button>
+
+    <div class="fileinfo" id="fileInfo" hidden>
+      <svg class="file-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h6.8l4.2 4.2V20a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 5.5 20V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M13 3.5V8h4.5"/></svg>
+      <span id="fileName"></span>
+      <span class="sep"></span>
+      <span id="fileSize"></span>
+    </div>
+
+    <div class="quick-controls" aria-label="模型快捷设置" role="group">
+      <label class="quick-model-field"><span>反推模型</span><select id="quickModel" disabled></select></label>
+      <div class="quick-param-grid">
+        <label id="quickThinkingField"><span>思考强度</span><select id="quickThinking" disabled></select></label>
+        <label id="quickTemperatureField"><span>温度</span><input id="quickTemperature" type="number" min="0" max="2" step="0.05" placeholder="默认" disabled></label>
+        <label id="quickMaxTokensField"><span>最大输出</span><input id="quickMaxTokens" type="number" min="1" max="32768" step="1" placeholder="默认" disabled></label>
+      </div>
+      <span id="quickStatus" role="status"></span>
+    </div>
+
+    <div class="left-actions">
+      <button type="button" id="btnPick" class="btn primary pick-button">
+        <svg viewBox="0 0 24 24" class="btn-ico"><path d="M4 7a2 2 0 0 1 2-2h4l2 2h6a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+        选择图片
+      </button>
+      <button type="button" id="btnRedo" class="btn redo-button" disabled>开始反推</button>
+    </div>
+
+    <details id="metaBox" class="meta-card" hidden>
+      <summary>
+        <svg viewBox="0 0 24 24" class="sum-ico" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v.5M12 11v5"/></svg>
+        <span>查看原始提示词</span>
+        <span class="meta-summary-tail">
+          <span class="badge" id="metaSource"></span>
+          <svg class="meta-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </summary>
+      <div class="meta-body">
+        <p id="metaWarning" class="form-hint" hidden></p>
+        <div class="meta-block">
+          <div class="meta-block-head"><span class="meta-label">原始正向</span><button type="button" class="link" id="copyMetaPos" aria-label="复制原始正向提示词">复制</button></div>
+          <div id="metaPos" class="meta-text"></div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-block-head"><span class="meta-label">原始负向</span><button type="button" class="link" id="copyMetaNeg" aria-label="复制原始负向提示词">复制</button></div>
+          <div id="metaNeg" class="meta-text"></div>
+        </div>
+        <div class="meta-block">
+          <div class="meta-block-head"><span class="meta-label">生成参数</span></div>
+          <div id="metaParams" class="meta-params"></div>
+        </div>
+      </div>
+    </details>
+
+    <p class="source-note">支持 PNG、JPG、WebP 等格式，单张最大 40 MB。图片内嵌的原始提示词会显示在这里。</p>
+  </aside>
+
+  <main class="right" aria-labelledby="editorHeading">
+    <header class="workbench-bar">
+      <div class="workbench-title">
+        <span class="workbench-crumb">工作台</span>
+        <span class="workbench-slash" aria-hidden="true">/</span>
+        <h2 class="section-title" id="editorHeading">提示词编辑器</h2>
+      </div>
+      <div class="title-actions">
+        <button type="button" id="modelChip" class="chip" title="点击切换模型">
+          <span class="dot" id="chipDot"></span>
+          <span id="chipText">未配置模型</span>
+          <svg class="chip-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" id="btnSettings" class="btn ghost settings-button" aria-label="模型设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.5-2-3.5-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3H9l-.3 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.5L4.6 11a7.6 7.6 0 0 0 0 2l-2 1.5 2 3.5 2.4-1a7.6 7.6 0 0 0 1.7 1L9 21h6l.3-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.5z"/></svg>
+          <span>模型设置</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="editor-area">
+      <div id="emptyRight" class="placeholder">
+        <div class="empty-content">
+          <svg class="empty-art" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+            <rect class="art-panel" x="11" y="19" width="47" height="47" rx="12" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="28.5" cy="36" r="4" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M19 58l13-13.5 8.5 8.5 6-6.5 6.5 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect class="art-panel" x="45" y="43" width="40" height="32" rx="10" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M55 53h20M55 60h14M55 67h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M76 14v10M71 19h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+          <p class="ph-title">从一张参考图开始</p>
+          <p class="ph-sub">在左侧添加图片并运行反推，生成可编辑的字段、提示词与标签。</p>
+          <div class="empty-hints">
+            <span><kbd>Ctrl</kbd><kbd>O</kbd> 打开图片</span>
+            <span><kbd>Ctrl</kbd><kbd>V</kbd> 粘贴截图</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="loading" class="loading" hidden tabindex="-1">
+        <span class="spinner big" aria-hidden="true"></span>
+        <p id="loadingText">正在分析图片…</p>
+        <p class="hint" id="loadingHint"></p>
+      </div>
+
+      <div id="errorBox" class="error-box" hidden tabindex="-1" aria-labelledby="errTitle" aria-describedby="errMsg">
+        <svg viewBox="0 0 24 24" class="err-ico" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v6M12 16.5v.5"/></svg>
+        <div>
+          <p class="err-title" id="errTitle">出错了</p>
+          <p class="err-msg" id="errMsg"></p>
+        </div>
+      </div>
+
+      <div id="result" hidden tabindex="-1">
+        <div class="summary-line" id="summaryLine">
+          <div class="summary-top">
+            <span class="sum-label">画面概述</span>
+            <span id="sizeHint" class="size-hint"></span>
+          </div>
+          <p id="summary"></p>
+        </div>
+
+        <section class="prompt-card" aria-labelledby="finalPromptHeading">
+          <div class="card-head">
+            <h3 id="finalPromptHeading">最终提示词</h3>
+            <button type="button" class="link hint" id="assembleHint" disabled>随字段自动更新</button>
+          </div>
+          <textarea id="finalPrompt" aria-label="最终提示词" rows="3" spellcheck="false"></textarea>
+          <div class="composer-foot">
+            <span class="composer-tip">可直接编辑整段文字</span>
+            <div class="composer-actions">
+              <button type="button" id="btnExport" class="btn ghost export-button" aria-label="导出提示词为文本文件" title="导出提示词为文本文件">
+                <svg viewBox="0 0 24 24" class="btn-ico" aria-hidden="true"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg>
+                导出
+              </button>
+              <button type="button" id="btnCopy" class="btn primary copy-button">
+                <svg viewBox="0 0 24 24" class="btn-ico" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M6 15V6a2 2 0 0 1 2-2h9"/></svg>
+                复制提示词
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="fields-section" aria-labelledby="fieldsHeading">
+          <div class="section-heading">
+            <h3 id="fieldsHeading">提示词字段</h3>
+            <span class="hint" id="fieldsHint">修改字段，最终提示词会随之更新</span>
+          </div>
+          <div class="fields" id="fields"></div>
+        </section>
+
+        <div class="row-2">
+          <section class="card mini" aria-labelledby="tagsHeading">
+            <div class="card-head">
+              <h3 id="tagsHeading">英文标签</h3>
+              <button type="button" id="btnCopyTags" class="btn ghost">复制标签</button>
+            </div>
+            <textarea id="tags" aria-label="英文标签" rows="3" spellcheck="false"></textarea>
+          </section>
+          <section class="card mini" aria-labelledby="negativeHeading">
+            <div class="card-head"><h3 id="negativeHeading">负向提示词</h3><span class="hint">可选</span></div>
+            <textarea id="negative" aria-label="负向提示词" rows="3" spellcheck="false"></textarea>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <footer id="runtimeBar" class="runtime-bar" aria-label="模型运行状态" data-state="waiting">
+      <div class="runtime-state">
+        <span class="runtime-dot" id="runtimeDot" aria-hidden="true"></span>
+        <span class="runtime-state-text" id="runtimeState">等待参考图</span>
+        <span class="runtime-model" id="runtimeModel">未配置模型</span>
+      </div>
+      <div class="runtime-stats" aria-label="最近一次运行统计">
+        <span class="runtime-stat"><span>耗时</span><strong id="runtimeElapsed">—</strong></span>
+        <span class="runtime-stat" title="按本次输出文本的字符数除以耗时估算"><span>速度</span><strong id="runtimeSpeed">—</strong></span>
+        <span class="runtime-stat"><span>字段</span><strong id="runtimeFields">—</strong></span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- 设置 -->
+  <div id="settings" class="modal" hidden>
+    <div class="modal-mask" data-close="1"></div>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="dialog-head">
+        <div class="dialog-title-group">
+          <h2 id="settingsTitle">模型设置</h2>
+          <p class="dialog-subtitle">配置反推模型、连接参数与自动分析行为。</p>
+        </div>
+        <button type="button" class="icon-btn" data-close="1" title="关闭" aria-label="关闭设置">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="segmented" id="providerTabs" role="group" aria-label="模型类型">
+        <button type="button" data-provider="local" class="seg active" aria-pressed="true">本机模型</button>
+        <button type="button" data-provider="cloud" class="seg" aria-pressed="false">云端 API</button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="pane" data-pane="local">
+          <div class="pane-head">
+            <div>
+              <h3>可用模型</h3>
+              <p class="pane-sub">自动发现外挂适配器模型、本机视觉服务与可导入的 GGUF 文件。</p>
+            </div>
+            <button type="button" class="btn small" id="rescanLocal">重新扫描</button>
+          </div>
+          <p id="localStatus" class="tip discovery-status" role="status"></p>
+          <div id="localList" class="scan-panel" hidden></div>
+          <button type="button" class="btn" id="btnImportModel" hidden>选择模型文件…</button>
+          <section id="adapterPanel" class="adapter-panel" aria-labelledby="adapterTitle">
+            <div class="adapter-head">
+              <h3 id="adapterTitle">外挂模型适配器</h3>
+              <p class="pane-sub">适配器是外部模块；放入工作区 <code>adapters/</code> 并重新扫描。支持「添加模型目录」的适配器会在下方列出，可直接登记并启用模型。</p>
+            </div>
+            <div id="adapterSummary" class="adapter-summary" role="status">正在读取已安装的外挂适配器…</div>
+            <div class="adapter-add">
+              <label for="adapterPick">适配器</label>
+              <select id="adapterPick" disabled><option value="">正在读取…</option></select>
+              <button type="button" class="btn small" id="btnAddAdapterModel" disabled>选择模型目录…</button>
+            </div>
+            <p id="adapterStatus" class="form-hint adapter-status" role="status" hidden></p>
+          </section>
+          <details id="localAdvanced" class="advanced">
+            <summary><span>高级手动设置</span><svg class="adv-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <div class="advanced-fields">
+              <div class="form-row">
+                <label for="localBase">服务地址</label>
+                <input id="localBase" type="text" placeholder="http://127.0.0.1:11434">
+                <p class="form-hint">默认端口为 Ollama 11434、LM Studio 1234。</p>
+              </div>
+              <div class="form-row">
+                <label for="localModel">模型名称</label>
+                <div class="input-with-btn">
+                  <input id="localModel" type="text" list="localModelList" placeholder="选择或填写本机模型名称">
+                  <button type="button" class="btn small" id="btnDetectLocal">获取模型列表</button>
+                </div>
+                <datalist id="localModelList"></datalist>
+                <p class="form-hint">可从外挂适配器模型或本机服务读取；首次反推可能需要加载模型权重。</p>
+              </div>
+              <div class="form-row">
+                <label for="localKey">API 密钥 <span class="opt">（可选）</span></label>
+                <input id="localKey" type="password" placeholder="服务要求验证时填写">
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <div class="pane" data-pane="cloud" hidden>
+          <div class="quick">
+            <button type="button" class="btn small" id="btnScan">扫描环境配置</button>
+            <button type="button" class="btn small" id="btnImportCfg">导入连接配置…</button>
+          </div>
+          <div class="scan-panel" id="scanPanel" hidden></div>
+          <div class="form-row">
+            <label for="cloudPreset">服务商</label>
+            <select id="cloudPreset"></select>
+            <p class="form-hint" id="presetHint"></p>
+          </div>
+          <div class="form-row">
+            <label for="cloudBase">服务地址</label>
+            <input id="cloudBase" type="text" placeholder="https://...">
+          </div>
+          <div class="form-row">
+            <label for="cloudModel">模型名称</label>
+            <div class="input-with-btn">
+              <input id="cloudModel" type="text" list="cloudModelList" placeholder="qwen-vl-max">
+              <button type="button" class="btn small" id="btnDetectCloud">获取模型列表</button>
+            </div>
+            <datalist id="cloudModelList"></datalist>
+          </div>
+          <div class="form-row">
+            <label for="cloudKey">API 密钥</label>
+            <input id="cloudKey" type="password" placeholder="粘贴服务商提供的密钥">
+            <p class="form-hint" id="signupHint"></p>
+          </div>
+        </div>
+
+        <div class="detect-result" id="detectResult" hidden></div>
+
+        <section class="model-options" id="modelOptions" aria-labelledby="optionsTitle" hidden>
+          <div class="discovery-head"><h3 id="optionsTitle">模型参数</h3><button type="button" class="link" id="optionsAction" hidden></button></div>
+          <p class="form-hint" id="optionsStatus" role="status"></p>
+          <div class="option-fields" id="optionFields"></div>
+        </section>
+
+        <div class="settings-pref-row">
+          <label class="check"><input type="checkbox" id="autoAnalyze"><span>选图后自动反推</span></label>
+          <label class="startup-inline">
+            <span>启动时</span>
+            <select id="startupModeSettings" title="自动模式将在下次启动时直接启用对应模型">
+              <option value="ask">每次启动时选择</option>
+              <option value="local">自动使用本机模型</option>
+              <option value="cloud">自动使用云端 API</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="dialog-foot">
+        <button type="button" class="btn ghost" data-close="1">取消</button>
+        <button type="button" class="btn primary" id="btnSaveSettings">保存设置</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="a11yStatus" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+  <input type="file" id="filePicker" accept="image/*" hidden>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

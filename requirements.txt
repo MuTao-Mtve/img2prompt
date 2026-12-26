@@ -1,0 +1,15 @@
+# Runtime dependencies for local vision adapters and image parsing.
+# Python 3.12 (the shared .venv-qwen runtime). Install with:
+#   .\.venv-qwen\Scripts\python.exe -m pip install -r requirements.txt
+# CPU-only machines can drop the +cu128 local-version suffix and the extra index.
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+transformers==5.24.1
+tokenizers==0.23.3
+safetensors==0.8.0
+huggingface-hub==2.4.0
+pillow==13.0.0
+numpy==2.5.5
+jinja2==3.1.6

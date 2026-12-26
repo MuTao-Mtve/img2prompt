@@ -1,0 +1,17 @@
+{
+  "name": "img2prompt",
+  "productName": "看图反推提示词",
+  "version": "1.0.0",
+  "description": "看图反推提示词 - 本地小工具",
+  "author": "MuTao",
+  "license": "SEE LICENSE IN LICENSE",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:release": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-release.ps1"
+  },
+  "devDependencies": {
+    "electron": "^45.6.0",
+    "rcedit": "^5.0.2"
+  }
+}
